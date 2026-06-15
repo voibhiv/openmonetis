@@ -2,7 +2,7 @@
 
 import { RiCalendarEventLine } from "@remixicon/react";
 import type { ReactNode } from "react";
-import { EVENT_TYPE_STYLES } from "@/features/calendar/components/day-cell";
+import { getEventStyle } from "@/features/calendar/components/day-cell";
 import MoneyValues from "@/shared/components/money-values";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -29,12 +29,12 @@ type EventModalProps = {
 
 const EventCard = ({
 	children,
-	type,
+	event,
 }: {
 	children: ReactNode;
-	type: CalendarEvent["type"];
+	event: CalendarEvent;
 }) => {
-	const style = EVENT_TYPE_STYLES[type];
+	const style = getEventStyle(event);
 	return (
 		<Card className="flex flex-row gap-2 p-3">
 			<span
@@ -58,7 +58,7 @@ const renderLancamento = (
 	const isReceita = event.transaction.transactionType === "Receita";
 
 	return (
-		<EventCard type="transaction">
+		<EventCard event={event}>
 			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<span className="text-sm font-medium leading-tight">
@@ -97,7 +97,7 @@ const renderBoleto = (event: Extract<CalendarEvent, { type: "boleto" }>) => {
 		: null;
 
 	return (
-		<EventCard type="boleto">
+		<EventCard event={event}>
 			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<span className="text-sm font-medium leading-tight">
@@ -130,7 +130,7 @@ const renderCard = (event: Extract<CalendarEvent, { type: "card" }>) => {
 		: null;
 
 	return (
-		<EventCard type="card">
+		<EventCard event={event}>
 			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<span className="text-sm font-medium leading-tight">
@@ -160,7 +160,7 @@ const renderInstallment = (
 	const isReceita = event.transaction.transactionType === "Receita";
 
 	return (
-		<EventCard type="installment">
+		<EventCard event={event}>
 			<div className="flex items-start justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<span className="text-sm font-medium leading-tight">

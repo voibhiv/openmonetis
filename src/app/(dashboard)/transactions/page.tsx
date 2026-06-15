@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { fetchActiveInvestmentsForSelect } from "@/features/investments/queries";
 import { fetchUserPreferences } from "@/features/settings/queries";
 import { TransactionsPage } from "@/features/transactions/components/page/transactions-page";
 import {
@@ -55,10 +56,12 @@ export default async function Page({ searchParams }: PageProps) {
 		slugMaps,
 	});
 
-	const [transactionsPage, estabelecimentos] = await Promise.all([
-		fetchTransactionsPage(filters, pagination),
-		fetchRecentEstablishments(userId),
-	]);
+	const [transactionsPage, estabelecimentos, activeInvestments] =
+		await Promise.all([
+			fetchTransactionsPage(filters, pagination),
+			fetchRecentEstablishments(userId),
+			fetchActiveInvestmentsForSelect(userId),
+		]);
 	const transactionData = mapTransactionsData(transactionsPage.rows);
 
 	const {
@@ -113,6 +116,7 @@ export default async function Page({ searchParams }: PageProps) {
 					noteAsColumn={userPreferences?.statementNoteAsColumn ?? false}
 					columnOrder={userPreferences?.transactionsColumnOrder ?? null}
 					attachmentMaxSizeMb={userPreferences?.attachmentMaxSizeMb ?? 50}
+					activeInvestments={activeInvestments}
 				/>
 			</LogoPrefetchProvider>
 		</main>

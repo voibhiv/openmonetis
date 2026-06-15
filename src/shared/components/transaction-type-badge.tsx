@@ -3,6 +3,7 @@ import {
 	RiArrowLeftRightLine,
 	RiArrowRightDownLine,
 	RiArrowRightUpLine,
+	RiLineChartLine,
 } from "@remixicon/react";
 import { Badge } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/utils/ui";
@@ -15,13 +16,16 @@ type FinancialKind =
 	| "Transferência"
 	| "transferência"
 	| "Saldo inicial"
-	| "Saldo Inicial";
+	| "Saldo Inicial"
+	| "Investimento"
+	| "investimento";
 
 type FinancialKindKey =
 	| "receita"
 	| "despesa"
 	| "transferência"
-	| "saldo inicial";
+	| "saldo inicial"
+	| "investimento";
 
 type TransactionTypeBadgeProps = {
 	kind: FinancialKind | string;
@@ -58,6 +62,12 @@ const BADGE_CONFIG: Record<FinancialKindKey, BadgeConfig> = {
 		className:
 			"border-success/30 bg-success/5 text-success dark:saturate-90 dark:border-success/50 dark:bg-transparent",
 		Icon: RiArrowRightDownLine,
+	},
+	investimento: {
+		label: "Investimento",
+		className:
+			"border-info/30 bg-info/5 text-info dark:saturate-90 dark:border-info/50 dark:bg-transparent",
+		Icon: RiLineChartLine,
 	},
 };
 

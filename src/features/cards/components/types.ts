@@ -15,6 +15,7 @@ export type Card = {
 	limitInUse: number;
 	limitAvailable: number;
 	currentInvoiceAmount: number;
+	futureInvoiceAmount: number;
 	currentInvoiceLabel: string;
 	currentInvoiceStatus: InvoicePaymentStatus | null;
 };

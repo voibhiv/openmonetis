@@ -36,6 +36,7 @@ type CardData = {
 	limitInUse: number;
 	limitAvailable: number;
 	currentInvoiceAmount: number;
+	futureInvoiceAmount: number;
 	currentInvoiceLabel: string;
 	currentInvoiceStatus: InvoicePaymentStatus | null;
 	accountId: string;
@@ -137,7 +138,8 @@ async function fetchCardsByStatus(
 		db
 			.select({
 				cardId: transactions.cardId,
-				total: sql<number>`coalesce(sum(${transactions.amount}), 0)`,
+				currentTotal: sql<number>`coalesce(sum(case when ${transactions.purchaseDate} <= current_date then ${transactions.amount} end), 0)`,
+				futureTotal: sql<number>`coalesce(sum(case when ${transactions.purchaseDate} > current_date then ${transactions.amount} end), 0)`,
 			})
 			.from(transactions)
 			.where(
@@ -163,11 +165,18 @@ async function fetchCardsByStatus(
 		if (!row.cardId) return;
 		usageMap.set(row.cardId, Number(row.total ?? 0));
 	});
-	const invoiceMap = new Map<string, number>();
+	const invoiceMap = new Map<string, { current: number; future: number }>();
 	invoiceRows.forEach(
-		(row: { cardId: string | null; total: number | null }) => {
+		(row: {
+			cardId: string | null;
+			currentTotal: number | null;
+			futureTotal: number | null;
+		}) => {
 			if (!row.cardId) return;
-			invoiceMap.set(row.cardId, Math.abs(Number(row.total ?? 0)));
+			invoiceMap.set(row.cardId, {
+				current: Math.abs(Number(row.currentTotal ?? 0)),
+				future: Math.abs(Number(row.futureTotal ?? 0)),
+			});
 		},
 	);
 	const invoiceStatusMap = new Map<string, InvoicePaymentStatus>();
@@ -197,7 +206,8 @@ async function fetchCardsByStatus(
 			const inUse = Math.abs(total);
 			return Math.max(Number(card.limit) - inUse, 0);
 		})(),
-		currentInvoiceAmount: invoiceMap.get(card.id) ?? 0,
+		currentInvoiceAmount: invoiceMap.get(card.id)?.current ?? 0,
+		futureInvoiceAmount: invoiceMap.get(card.id)?.future ?? 0,
 		currentInvoiceLabel,
 		currentInvoiceStatus: invoiceStatusMap.get(card.id) ?? null,
 		accountId: card.accountId,

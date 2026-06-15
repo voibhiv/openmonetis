@@ -4,11 +4,13 @@ import {
 	RiArrowRightLine,
 	RiArrowRightUpLine,
 	RiCalendar2Line,
+	RiLineChartLine,
 } from "@remixicon/react";
 import Link from "next/link";
 import { MetricsCardInfoButton } from "@/features/dashboard/components/metrics-card-info-button";
 import { PercentageChangeIndicator } from "@/features/dashboard/components/percentage-change-indicator";
 import type { DashboardCardMetrics } from "@/features/dashboard/overview/dashboard-metrics-queries";
+import type { InvestmentMetricsSummary } from "@/features/dashboard/overview/investment-metrics-queries";
 import MoneyValues from "@/shared/components/money-values";
 import { Badge } from "@/shared/components/ui/badge";
 import {
@@ -19,6 +21,12 @@ import {
 	CardTitle,
 } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "@/shared/components/ui/tooltip";
+import { formatCurrency } from "@/shared/utils/currency";
 import { formatPercentage } from "@/shared/utils/percentage";
 import { formatPeriodForUrl } from "@/shared/utils/period";
 import { cn } from "@/shared/utils/ui";
@@ -27,6 +35,7 @@ type DashboardMetricsCardsProps = {
 	metrics: DashboardCardMetrics;
 	period: string;
 	adminPayerSlug: string | null;
+	investmentMetrics?: InvestmentMetricsSummary;
 };
 
 type Trend = "up" | "down" | "flat";
@@ -136,9 +145,10 @@ export function DashboardMetricsCards({
 	metrics,
 	period,
 	adminPayerSlug,
+	investmentMetrics,
 }: DashboardMetricsCardsProps) {
 	return (
-		<div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
+		<div className="grid grid-cols-1 gap-3 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 @7xl/main:grid-cols-5">
 			{CARDS.map(
 				({
 					label,
@@ -234,6 +244,72 @@ export function DashboardMetricsCards({
 						</Card>
 					);
 				},
+			)}
+
+			{investmentMetrics && investmentMetrics.totalInvested > 0 && (
+				<Card className="gap-2 overflow-hidden py-6">
+					<CardHeader className="gap-1">
+						<div className="flex items-center justify-between gap-2">
+							<CardTitle className="flex items-center gap-1">
+								<RiLineChartLine
+									className="size-4 text-green-600"
+									aria-hidden
+								/>
+								Investimentos
+								<MetricsCardInfoButton
+									label="Investimentos"
+									helpTitle="Como calculamos investimentos"
+									helpLines={[
+										"Somamos o saldo líquido de todos os investimentos ativos (aportes menos resgates).",
+										"A projeção de rendimento líquido é calculada até o dia 1 do próximo mês.",
+										"IR segue a tabela regressiva: 22,5% (até 180 dias), 20% (181–360 dias), 17,5% (361–720 dias), 15% (acima).",
+										"IOF é cobrado apenas nos primeiros 30 dias de cada aplicação.",
+										"A taxa CDI base é configurável em Ajustes.",
+									]}
+								/>
+							</CardTitle>
+							<Link
+								href="/investments"
+								className="rounded-sm px-1 text-muted-foreground/60 transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+								aria-label="Ver investimentos"
+							>
+								<RiArrowRightLine className="size-4" aria-hidden />
+							</Link>
+						</div>
+						<CardDescription className="mt-1 tracking-tight">
+							Saldo e projeção até 1º do próximo mês
+						</CardDescription>
+						<Separator className="mt-1" />
+					</CardHeader>
+					<CardContent className="flex flex-col">
+						<div className="flex items-start justify-between mt-1">
+							<div className="flex flex-col gap-2 min-w-0">
+								<div className="flex flex-wrap items-center">
+									<MoneyValues
+										className="text-2xl leading-none"
+										amount={investmentMetrics.totalInvested}
+									/>
+								</div>
+								<Tooltip>
+									<TooltipTrigger className="cursor-default gap-1 flex items-center border-0 bg-transparent p-0 text-xs text-muted-foreground font-normal">
+										<span className="text-muted-foreground/50">rendimento</span>
+										<span className="text-xs font-medium tabular-nums text-green-600">
+											+{formatCurrency(investmentMetrics.projectedNetReturn)}
+										</span>
+										<Badge variant="secondary" className="text-xs px-1.5">
+											líquido
+										</Badge>
+									</TooltipTrigger>
+									<TooltipContent>
+										Bruto: +
+										{formatCurrency(investmentMetrics.projectedGrossReturn)}
+										{" — "}após IR e IOF
+									</TooltipContent>
+								</Tooltip>
+							</div>
+						</div>
+					</CardContent>
+				</Card>
 			)}
 		</div>
 	);

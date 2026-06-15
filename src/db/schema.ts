@@ -16,6 +16,8 @@ import {
 	uuid,
 } from "drizzle-orm/pg-core";
 
+export type CdiTier = { minBalance: number; cdiPct: number };
+
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
 	name: text("name").notNull(),
@@ -162,6 +164,9 @@ export const userPreferences = pgTable("preferencias_usuario", {
 		hidden: string[];
 		myAccountsShowExcluded?: boolean;
 	}>(),
+	annualCdiRate: numeric("taxa_cdi_anual", { precision: 6, scale: 4 })
+		.notNull()
+		.default("0.1315"),
 	createdAt: timestamp("created_at", {
 		mode: "date",
 		withTimezone: true,
@@ -621,6 +626,54 @@ export const installmentAnticipations = pgTable(
 	}),
 );
 
+// ===================== INVESTMENTS =====================
+
+export const investments = pgTable(
+	"investimentos",
+	{
+		id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		accountId: uuid("conta_id")
+			.notNull()
+			.references(() => financialAccounts.id, {
+				onDelete: "cascade",
+				onUpdate: "cascade",
+			}),
+		name: text("nome").notNull(),
+		type: text("tipo").notNull(), // "cdb" | "cofrinho"
+		cdiPct: numeric("pct_cdi", { precision: 5, scale: 2 }).notNull(),
+		cdiTiers: jsonb("faixas_cdi").$type<CdiTier[]>(),
+		initialBalance: numeric("saldo_inicial", { precision: 12, scale: 2 })
+			.notNull()
+			.default("0"),
+		startDate: date("data_inicio", { mode: "string" }).notNull(),
+		endDate: date("data_vencimento", { mode: "string" }),
+		status: text("status").notNull().default("ativo"), // "ativo" | "encerrado"
+		createdAt: timestamp("created_at", {
+			mode: "date",
+			withTimezone: true,
+		})
+			.notNull()
+			.defaultNow(),
+		updatedAt: timestamp("updated_at", {
+			mode: "date",
+			withTimezone: true,
+		})
+			.notNull()
+			.defaultNow(),
+	},
+	(table) => ({
+		userIdIdx: index("investimentos_user_id_idx").on(table.userId),
+		accountIdIdx: index("investimentos_conta_id_idx").on(table.accountId),
+		userIdStatusIdx: index("investimentos_user_id_status_idx").on(
+			table.userId,
+			table.status,
+		),
+	}),
+);
+
 // ===================== TRANSACTIONS =====================
 
 export const transactions = pgTable(
@@ -677,6 +730,10 @@ export const transactions = pgTable(
 		transferId: uuid("transfer_id"),
 		ofxFitId: text("ofx_fit_id"),
 		importBatchId: text("import_batch_id"),
+		investmentId: uuid("investimento_id").references(
+			(): AnyPgColumn => investments.id,
+			{ onDelete: "set null" },
+		),
 	},
 	(table) => ({
 		// Índice composto mais importante: userId + period (usado em quase todas as queries do dashboard)
@@ -751,6 +808,7 @@ export const userRelations = relations(user, ({ many, one }) => ({
 	apiTokens: many(apiTokens),
 	inboxItems: many(inboxItems),
 	establishmentLogos: many(establishmentLogos),
+	investments: many(investments),
 }));
 
 export const accountRelations = relations(account, ({ one }) => ({
@@ -776,8 +834,21 @@ export const financialAccountsRelations = relations(
 		}),
 		cards: many(cards),
 		transactions: many(transactions),
+		investments: many(investments),
 	}),
 );
+
+export const investmentsRelations = relations(investments, ({ one, many }) => ({
+	user: one(user, {
+		fields: [investments.userId],
+		references: [user.id],
+	}),
+	financialAccount: one(financialAccounts, {
+		fields: [investments.accountId],
+		references: [financialAccounts.id],
+	}),
+	transactions: many(transactions),
+}));
 
 export const categoriesRelations = relations(categories, ({ one, many }) => ({
 	user: one(user, {
@@ -905,6 +976,10 @@ export const transactionsRelations = relations(
 		anticipation: one(installmentAnticipations, {
 			fields: [transactions.anticipationId],
 			references: [installmentAnticipations.id],
+		}),
+		investment: one(investments, {
+			fields: [transactions.investmentId],
+			references: [investments.id],
 		}),
 		transactionAttachments: many(transactionAttachments),
 	}),
@@ -1037,6 +1112,8 @@ export type NewApiToken = typeof apiTokens.$inferInsert;
 export type InboxItem = typeof inboxItems.$inferSelect;
 export type NewInboxItem = typeof inboxItems.$inferInsert;
 export type ImportCategoryMapping = typeof importCategoryMappings.$inferSelect;
+export type Investment = typeof investments.$inferSelect;
+export type NewInvestment = typeof investments.$inferInsert;
 
 export const attachmentsRelations = relations(attachments, ({ one, many }) => ({
 	user: one(user, {

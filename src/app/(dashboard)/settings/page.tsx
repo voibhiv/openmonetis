@@ -85,6 +85,11 @@ export default async function Page() {
 								showTransactionSummary={
 									userPreferences?.showTransactionSummary ?? true
 								}
+								annualCdiRate={
+									userPreferences?.annualCdiRate
+										? Number(userPreferences.annualCdiRate)
+										: undefined
+								}
 							/>
 						</div>
 					</Card>

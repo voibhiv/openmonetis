@@ -2,6 +2,7 @@ export const TRANSACTION_TYPES = [
 	"Despesa",
 	"Receita",
 	"Transferência",
+	"Investimento",
 ] as const;
 
 export const TRANSACTION_CONDITIONS = [

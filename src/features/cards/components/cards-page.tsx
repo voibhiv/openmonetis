@@ -143,6 +143,7 @@ export function CardsPage({
 						limitInUse={card.limitInUse ?? null}
 						limitAvailable={card.limitAvailable ?? card.limit ?? null}
 						currentInvoiceAmount={card.currentInvoiceAmount}
+						futureInvoiceAmount={card.futureInvoiceAmount}
 						currentInvoiceLabel={card.currentInvoiceLabel}
 						currentInvoiceStatus={card.currentInvoiceStatus}
 						accountName={card.accountName}

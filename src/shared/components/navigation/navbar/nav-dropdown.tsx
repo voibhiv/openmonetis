@@ -123,7 +123,7 @@ export function NavDropdown({ items, financeLinks }: NavDropdownProps) {
 							>
 								{item.icon}
 							</span>
-							<span className="flex flex-col min-w-0">
+							<span className="flex flex-col flex-1 overflow-hidden min-w-0">
 								<span className="font-semibold">{item.label}</span>
 								{item.description && (
 									<span className="text-xs text-muted-foreground truncate lowercase">

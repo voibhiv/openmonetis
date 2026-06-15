@@ -36,6 +36,39 @@ export const EVENT_TYPE_STYLES: Record<
 	},
 };
 
+export const TRANSACTION_SUBTYPE_STYLES: Record<
+	string,
+	{ wrapper: string; dot: string }
+> = {
+	Receita: {
+		wrapper: "bg-success/10 text-success dark:bg-success/5 dark:text-success",
+		dot: "bg-success",
+	},
+	Investimento: {
+		wrapper:
+			"bg-emerald-100 text-emerald-700 dark:bg-emerald-900/10 dark:text-emerald-500",
+		dot: "bg-emerald-500",
+	},
+	Despesa: {
+		wrapper:
+			"bg-destructive/10 text-destructive dark:bg-destructive/5 dark:text-destructive",
+		dot: "bg-destructive",
+	},
+};
+
+export function getEventStyle(event: CalendarEvent): {
+	wrapper: string;
+	dot: string;
+} {
+	if (event.type === "transaction" || event.type === "installment") {
+		return (
+			TRANSACTION_SUBTYPE_STYLES[event.transaction.transactionType] ??
+			EVENT_TYPE_STYLES[event.type]
+		);
+	}
+	return EVENT_TYPE_STYLES[event.type];
+}
+
 const formatCurrencyValue = (value: number | null | undefined) =>
 	currencyFormatter.format(Math.abs(value ?? 0));
 
@@ -78,7 +111,7 @@ const isPaid = (event: CalendarEvent) => {
 const DayEventPreview = ({ event }: { event: CalendarEvent }) => {
 	const complement = buildEventComplement(event);
 	const label = buildEventLabel(event);
-	const style = EVENT_TYPE_STYLES[event.type];
+	const style = getEventStyle(event);
 
 	return (
 		<div

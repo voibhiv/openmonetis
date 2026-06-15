@@ -135,6 +135,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 		limitInUse: 0,
 		limitAvailable: limitAmount,
 		currentInvoiceAmount: 0,
+		futureInvoiceAmount: 0,
 		currentInvoiceLabel: "",
 		currentInvoiceStatus: null,
 	};

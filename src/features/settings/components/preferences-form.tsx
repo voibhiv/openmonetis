@@ -20,6 +20,7 @@ import { RiDragMove2Line } from "@remixicon/react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { DEFAULT_CDI_RATE } from "@/features/investments/lib/constants";
 import { updatePreferencesAction } from "@/features/settings/actions";
 import {
 	ATTACHMENT_SIZE_OPTIONS,
@@ -30,6 +31,7 @@ import {
 	TRANSACTIONS_COLUMN_LABELS,
 } from "@/features/transactions/lib/column-order";
 import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Separator } from "@/shared/components/ui/separator";
 import { Switch } from "@/shared/components/ui/switch";
@@ -43,6 +45,7 @@ interface PreferencesFormProps {
 	transactionsColumnOrder: string[] | null;
 	attachmentMaxSizeMb: number;
 	showTransactionSummary: boolean;
+	annualCdiRate?: number;
 }
 
 function SortableColumnItem({ id }: { id: string }) {
@@ -87,6 +90,7 @@ export function PreferencesForm({
 	transactionsColumnOrder: initialColumnOrder,
 	attachmentMaxSizeMb: initialAttachmentMaxSizeMb,
 	showTransactionSummary: initialShowTransactionSummary,
+	annualCdiRate: initialCdiRate,
 }: PreferencesFormProps) {
 	const router = useRouter();
 	const [isPending, startTransition] = useTransition();
@@ -109,6 +113,9 @@ export function PreferencesForm({
 	const [showTransactionSummary, setShowTransactionSummary] = useState(
 		initialShowTransactionSummary,
 	);
+	const [cdiRateInput, setCdiRateInput] = useState(
+		String(((initialCdiRate ?? DEFAULT_CDI_RATE) * 100).toFixed(2)),
+	);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -130,11 +137,13 @@ export function PreferencesForm({
 		event.preventDefault();
 
 		startTransition(async () => {
+			const parsedCdi = Number.parseFloat(cdiRateInput.replace(",", "."));
 			const result = await updatePreferencesAction({
 				statementNoteAsColumn,
 				transactionsColumnOrder: columnOrder,
 				attachmentMaxSizeMb,
 				showTransactionSummary,
+				annualCdiRate: Number.isNaN(parsedCdi) ? undefined : parsedCdi / 100,
 			});
 
 			if (result.success) {
@@ -255,6 +264,41 @@ export function PreferencesForm({
 								</ToggleGroupItem>
 							))}
 						</ToggleGroup>
+					</div>
+				</section>
+			</section>
+
+			{/* Seção: Investimentos */}
+			<section className="space-y-4">
+				<div>
+					<h3 className="text-base font-semibold">Investimentos</h3>
+					<p className="text-sm text-muted-foreground">
+						Parâmetros usados nos cálculos de projeção de rendimento.
+					</p>
+				</div>
+
+				<section className="space-y-2 max-w-md">
+					<Label htmlFor="cdi-rate" className="text-sm">
+						Taxa CDI anual (% a.a.)
+					</Label>
+					<p className="text-sm text-muted-foreground">
+						Usada no cálculo de rendimento bruto e líquido de CDBs e Cofrinhos.
+						Atualize sempre que a Selic mudar. O CDI costuma ficar ~0,10 p.p.
+						abaixo da Selic.
+					</p>
+					<div className="flex items-center gap-2 mt-2">
+						<Input
+							id="cdi-rate"
+							type="number"
+							min="0"
+							max="100"
+							step="0.01"
+							value={cdiRateInput}
+							onChange={(e) => setCdiRateInput(e.target.value)}
+							className="max-w-28"
+							disabled={isPending}
+						/>
+						<span className="text-sm text-muted-foreground">% ao ano</span>
 					</div>
 				</section>
 			</section>

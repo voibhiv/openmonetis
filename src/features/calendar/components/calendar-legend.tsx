@@ -1,11 +1,16 @@
 "use client";
 
-import { EVENT_TYPE_STYLES } from "@/features/calendar/components/day-cell";
+import {
+	EVENT_TYPE_STYLES,
+	TRANSACTION_SUBTYPE_STYLES,
+} from "@/features/calendar/components/day-cell";
 import { Card } from "@/shared/components/ui/card";
 import { cn } from "@/shared/utils/ui";
 
 const LEGEND_ITEMS = [
-	{ label: "Lançamentos", ...EVENT_TYPE_STYLES.transaction },
+	{ label: "Entradas", ...TRANSACTION_SUBTYPE_STYLES.Receita },
+	{ label: "Despesas", ...TRANSACTION_SUBTYPE_STYLES.Despesa },
+	{ label: "Investimentos", ...TRANSACTION_SUBTYPE_STYLES.Investimento },
 	{ label: "Parcelas", ...EVENT_TYPE_STYLES.installment },
 	{ label: "Boletos", ...EVENT_TYPE_STYLES.boleto },
 	{ label: "Fatura de Cartão", ...EVENT_TYPE_STYLES.card },

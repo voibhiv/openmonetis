@@ -211,6 +211,13 @@
 			"when": 1780150535055,
 			"tag": "0030_complete_umar",
 			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1780871373908,
+			"tag": "0031_pale_silver_centurion",
+			"breakpoints": true
 		}
 	]
 }

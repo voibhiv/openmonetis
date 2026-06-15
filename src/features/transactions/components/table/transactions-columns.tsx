@@ -1,10 +1,13 @@
 import {
+	RiArrowDownSLine,
+	RiArrowUpDownLine,
+	RiArrowUpSLine,
 	RiAttachment2,
 	RiChat1Line,
 	RiGroupLine,
 	RiTimeLine,
 } from "@remixicon/react";
-import type { ColumnDef } from "@tanstack/react-table";
+import type { Column, ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
 import Link from "next/link";
 import { DEFAULT_TRANSACTIONS_COLUMN_ORDER } from "@/features/transactions/lib/column-order";
@@ -51,6 +54,39 @@ type BuildColumnsArgs = {
 	showActions: boolean;
 	columnOrder?: string[] | null;
 };
+
+function SortableHeader({
+	column,
+	children,
+}: {
+	column: Column<TransactionItem>;
+	children: React.ReactNode;
+}) {
+	const sorted = column.getIsSorted();
+	return (
+		<button
+			type="button"
+			className="flex items-center gap-1 hover:text-foreground transition-colors"
+			onClick={() => {
+				const current = column.getIsSorted();
+				if (current === "asc") {
+					column.toggleSorting(true);
+				} else {
+					column.toggleSorting(false);
+				}
+			}}
+		>
+			{children}
+			{sorted === "asc" ? (
+				<RiArrowUpSLine className="size-3.5" />
+			) : sorted === "desc" ? (
+				<RiArrowDownSLine className="size-3.5" />
+			) : (
+				<RiArrowUpDownLine className="size-3.5 opacity-40" />
+			)}
+		</button>
+	);
+}
 
 function getPaymentMethodTableLabel(method: string) {
 	if (method === "Transferência bancária") return "Transf. bancária";
@@ -151,10 +187,18 @@ function buildColumns({
 			accessorKey: "purchaseDate",
 			header: () => null,
 			cell: () => null,
+			enableSorting: false,
 		},
 		{
 			accessorKey: "name",
-			header: "Estabelecimento",
+			sortingFn: (rowA, rowB) => {
+				const a = rowA.original.purchaseDate;
+				const b = rowB.original.purchaseDate;
+				return a < b ? -1 : a > b ? 1 : 0;
+			},
+			header: ({ column }) => (
+				<SortableHeader column={column}>Estabelecimento</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const {
 					name,
@@ -308,7 +352,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "transactionType",
-			header: "Transação",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Transação</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const type =
 					row.original.categoriaName === "Saldo inicial"
@@ -317,7 +363,12 @@ function buildColumns({
 				return (
 					<TransactionTypeBadge
 						kind={
-							type as "Despesa" | "Receita" | "Transferência" | "Saldo inicial"
+							type as
+								| "Despesa"
+								| "Receita"
+								| "Transferência"
+								| "Saldo inicial"
+								| "Investimento"
 						}
 					/>
 				);
@@ -325,7 +376,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "amount",
-			header: "Valor",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Valor</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const isReceita = row.original.transactionType === "Receita";
 				const isTransfer = row.original.transactionType === "Transferência";
@@ -346,7 +399,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "condition",
-			header: "Condição",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Condição</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const condition = row.original.condition;
 				const icon = getConditionIcon(condition);
@@ -360,7 +415,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "paymentMethod",
-			header: "Forma de Pagamento",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Forma de Pagamento</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const method = row.original.paymentMethod;
 				const icon = getPaymentMethodIcon(method);
@@ -374,7 +431,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "categoriaName",
-			header: "Categoria",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Categoria</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const { categoriaName, categoriaIcon } = row.original;
 				if (!categoriaName) {
@@ -394,7 +453,9 @@ function buildColumns({
 		},
 		{
 			accessorKey: "pagadorName",
-			header: "Pessoa",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Pessoa</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const { payerId, pagadorName, pagadorAvatar } = row.original;
 				const label = pagadorName?.trim() || "Sem pessoa";
@@ -430,7 +491,10 @@ function buildColumns({
 		},
 		{
 			id: "contaCartao",
-			header: "Conta/Cartão",
+			accessorFn: (row) => row.cartaoName ?? row.contaName ?? "",
+			header: ({ column }) => (
+				<SortableHeader column={column}>Conta/Cartão</SortableHeader>
+			),
 			cell: ({ row }) => {
 				const {
 					cartaoName,

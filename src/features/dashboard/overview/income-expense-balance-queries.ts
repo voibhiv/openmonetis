@@ -4,6 +4,7 @@ export type MonthData = {
 	income: number;
 	expense: number;
 	balance: number;
+	investment: number;
 };
 
 export type IncomeExpenseBalanceData = {

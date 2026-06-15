@@ -69,6 +69,7 @@ const updatePreferencesSchema = z.object({
 	transactionsColumnOrder: z.array(z.string()).nullable(),
 	attachmentMaxSizeMb: z.number().int().min(1).max(100),
 	showTransactionSummary: z.boolean(),
+	annualCdiRate: z.number().min(0).max(1).optional(),
 });
 
 type ResettableUser = {
@@ -584,6 +585,9 @@ export async function updatePreferencesAction(
 					transactionsColumnOrder: validated.transactionsColumnOrder,
 					attachmentMaxSizeMb: validated.attachmentMaxSizeMb,
 					showTransactionSummary: validated.showTransactionSummary,
+					...(validated.annualCdiRate !== undefined && {
+						annualCdiRate: String(validated.annualCdiRate),
+					}),
 					updatedAt: new Date(),
 				})
 				.where(eq(schema.userPreferences.userId, session.user.id));
@@ -595,6 +599,9 @@ export async function updatePreferencesAction(
 				transactionsColumnOrder: validated.transactionsColumnOrder,
 				attachmentMaxSizeMb: validated.attachmentMaxSizeMb,
 				showTransactionSummary: validated.showTransactionSummary,
+				...(validated.annualCdiRate !== undefined && {
+					annualCdiRate: String(validated.annualCdiRate),
+				}),
 			});
 		}
 

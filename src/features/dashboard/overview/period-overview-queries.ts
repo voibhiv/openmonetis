@@ -28,6 +28,7 @@ import {
 const TRANSACTION_TYPE_INCOME = "Receita";
 const TRANSACTION_TYPE_EXPENSE = "Despesa";
 const TRANSACTION_TYPE_TRANSFER = "Transferência";
+const TRANSACTION_TYPE_INVESTMENT = "Investimento";
 
 type PeriodTotals = {
 	receitas: number;
@@ -35,6 +36,7 @@ type PeriodTotals = {
 	reembolsos: number;
 	transferAdjustment: number;
 	balanco: number;
+	investimentos: number;
 };
 
 type PeriodSummaryRow = {
@@ -56,6 +58,7 @@ const createEmptyTotals = (): PeriodTotals => ({
 	reembolsos: 0,
 	transferAdjustment: 0,
 	balanco: 0,
+	investimentos: 0,
 });
 
 const ensurePeriodTotals = (
@@ -138,6 +141,7 @@ export async function fetchDashboardPeriodOverview(
 					TRANSACTION_TYPE_INCOME,
 					TRANSACTION_TYPE_EXPENSE,
 					TRANSACTION_TYPE_TRANSFER,
+					TRANSACTION_TYPE_INVESTMENT,
 				]),
 				excludeAutoInvoiceEntries(),
 				excludeInitialBalanceWhenConfigured(),
@@ -171,6 +175,8 @@ export async function fetchDashboardPeriodOverview(
 			totals.receitas += total;
 		} else if (row.transactionType === TRANSACTION_TYPE_EXPENSE) {
 			totals.despesas += Math.abs(total);
+		} else if (row.transactionType === TRANSACTION_TYPE_INVESTMENT) {
+			totals.investimentos += Math.abs(total);
 		} else if (
 			row.transactionType === TRANSACTION_TYPE_TRANSFER &&
 			row.accountExcludeFromBalance === false
@@ -216,6 +222,7 @@ export async function fetchDashboardPeriodOverview(
 			income: entry.receitas,
 			expense: entry.despesas,
 			balance: entry.balanco,
+			investment: entry.investimentos,
 		};
 	});
 

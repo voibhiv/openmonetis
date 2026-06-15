@@ -27,6 +27,7 @@ import { InboxWidget } from "@/features/dashboard/components/widgets/inbox-widge
 import { IncomeByCategoryWidgetWithChart } from "@/features/dashboard/components/widgets/income-by-category-widget-with-chart";
 import { IncomeExpenseBalanceWidget } from "@/features/dashboard/components/widgets/income-expense-balance-widget";
 import { InstallmentExpensesWidget } from "@/features/dashboard/components/widgets/installment-expenses-widget";
+import { InvestmentEvolutionWidget } from "@/features/dashboard/components/widgets/investment-evolution-widget";
 import { InvoicesWidget } from "@/features/dashboard/components/widgets/invoices-widget";
 import { MyAccountsWidget } from "@/features/dashboard/components/widgets/my-accounts-widget";
 import { NotesWidget } from "@/features/dashboard/components/widgets/notes-widget";
@@ -149,6 +150,24 @@ export const widgetsConfig: WidgetConfig[] = [
 		icon: <RiLineChartLine className="size-4" />,
 		component: ({ data }) => (
 			<IncomeExpenseBalanceWidget data={data.incomeExpenseBalanceData} />
+		),
+	},
+	{
+		id: "investment-evolution",
+		title: "Evolução de investimentos",
+		subtitle: "Portfólio dos últimos 6 meses",
+		icon: <RiLineChartLine className="size-4" />,
+		component: ({ data }) => (
+			<InvestmentEvolutionWidget data={data.investmentHistory} />
+		),
+		action: (
+			<Link
+				href="/investments"
+				className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors inline-flex items-center gap-1"
+			>
+				Ver todos
+				<RiArrowRightLine className="size-4" />
+			</Link>
 		),
 	},
 	{

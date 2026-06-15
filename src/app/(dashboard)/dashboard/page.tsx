@@ -45,6 +45,7 @@ export default async function Page({ searchParams }: PageProps) {
 				metrics={dashboardData.metrics}
 				period={selectedPeriod}
 				adminPayerSlug={adminPayerSlug}
+				investmentMetrics={dashboardData.investmentMetrics}
 			/>
 			<LogoPrefetchProvider mappings={logoMappings}>
 				<DashboardGridEditable

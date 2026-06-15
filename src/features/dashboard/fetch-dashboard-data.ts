@@ -7,6 +7,8 @@ import { fetchDashboardInboxSnapshot } from "./lib/inbox-snapshot-queries";
 import { fetchDashboardPayers } from "./lib/payers-queries";
 import { fetchDashboardNotes } from "./notes/notes-queries";
 import { fetchDashboardCurrentPeriodOverview } from "./overview/current-period-overview-queries";
+import { fetchDashboardInvestmentHistory } from "./overview/investment-history-queries";
+import { fetchDashboardInvestmentMetrics } from "./overview/investment-metrics-queries";
 import { fetchDashboardPeriodOverview } from "./overview/period-overview-queries";
 
 async function fetchDashboardDataInternal(userId: string, period: string) {
@@ -20,6 +22,8 @@ async function fetchDashboardDataInternal(userId: string, period: string) {
 		notesData,
 		allAttachments,
 		inboxSnapshot,
+		investmentMetrics,
+		investmentHistory,
 	] = await Promise.all([
 		fetchDashboardPeriodOverview(userId, period),
 		fetchDashboardAccounts(userId),
@@ -30,6 +34,8 @@ async function fetchDashboardDataInternal(userId: string, period: string) {
 		fetchDashboardNotes(userId),
 		fetchAttachmentsForPeriod(userId, period),
 		fetchDashboardInboxSnapshot(userId),
+		fetchDashboardInvestmentMetrics(userId),
+		fetchDashboardInvestmentHistory(userId, period),
 	]);
 
 	const attachmentsSnapshot = allAttachments.reduce(
@@ -70,6 +76,8 @@ async function fetchDashboardDataInternal(userId: string, period: string) {
 		expensesByCategoryData: categoryOverview.expensesByCategoryData,
 		attachmentsSnapshot,
 		inboxSnapshot,
+		investmentMetrics,
+		investmentHistory,
 	};
 }
 

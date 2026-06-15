@@ -1,8 +1,9 @@
 "use client";
 
-import { RiAddFill } from "@remixicon/react";
+import { RiAddFill, RiLineChartLine } from "@remixicon/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { InvestmentEntryDialog } from "@/features/investments/components/investment-entry-dialog";
 import {
 	createMassTransactionsAction,
 	deleteMultipleTransactionsAction,
@@ -82,6 +83,13 @@ interface TransactionsPageProps {
 	importAccountOptions?: SelectOption[];
 	importCardOptions?: SelectOption[];
 	importCategoryOptions?: SelectOption[];
+	activeInvestments?: Array<{
+		id: string;
+		name: string;
+		type: string;
+		accountId: string;
+		accountName: string;
+	}>;
 }
 
 export function TransactionsPage({
@@ -115,9 +123,11 @@ export function TransactionsPage({
 	importAccountOptions,
 	importCardOptions,
 	importCategoryOptions,
+	activeInvestments = [],
 }: TransactionsPageProps) {
 	const [selectedTransaction, setSelectedTransaction] =
 		useState<TransactionItem | null>(null);
+	const [investmentEntryOpen, setInvestmentEntryOpen] = useState(false);
 	const [editOpen, setEditOpen] = useState(false);
 	const [copyOpen, setCopyOpen] = useState(false);
 	const [transactionToCopy, setTransactionToCopy] =
@@ -601,6 +611,25 @@ export function TransactionsPage({
 						Nova Despesa
 					</Button>
 				}
+			/>
+			{activeInvestments.length > 0 && (
+				<Button
+					className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white"
+					onClick={() => setInvestmentEntryOpen(true)}
+				>
+					<RiLineChartLine className="size-4" />
+					Novo Investimento
+				</Button>
+			)}
+			<InvestmentEntryDialog
+				investments={activeInvestments}
+				accountOptions={accountOptions.map((a) => ({
+					id: a.value,
+					name: a.label,
+					logo: a.logo ?? null,
+				}))}
+				open={investmentEntryOpen}
+				onOpenChange={setInvestmentEntryOpen}
 			/>
 		</>
 	) : null;

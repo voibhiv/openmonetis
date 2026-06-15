@@ -33,6 +33,10 @@ const chartConfig = {
 		label: "Despesa",
 		color: "var(--destructive)",
 	},
+	investimento: {
+		label: "Investimento",
+		color: "var(--info)",
+	},
 	balanco: {
 		label: "Balanço",
 		color: "var(--primary)",
@@ -46,12 +50,17 @@ export function IncomeExpenseBalanceWidget({
 		month: formatCompactPeriodLabel(month.month).toLowerCase(),
 		receita: month.income,
 		despesa: month.expense,
+		investimento: month.investment,
 		balanco: month.balance,
 	}));
 
 	// Verifica se todos os valores são zero
 	const isEmpty = chartData.every(
-		(item) => item.receita === 0 && item.despesa === 0 && item.balanco === 0,
+		(item) =>
+			item.receita === 0 &&
+			item.despesa === 0 &&
+			item.investimento === 0 &&
+			item.balanco === 0,
 	);
 
 	if (isEmpty) {
@@ -139,6 +148,12 @@ export function IncomeExpenseBalanceWidget({
 					<Bar
 						dataKey="despesa"
 						fill={chartConfig.despesa.color}
+						radius={[4, 4, 0, 0]}
+						maxBarSize={60}
+					/>
+					<Bar
+						dataKey="investimento"
+						fill={chartConfig.investimento.color}
 						radius={[4, 4, 0, 0]}
 						maxBarSize={60}
 					/>

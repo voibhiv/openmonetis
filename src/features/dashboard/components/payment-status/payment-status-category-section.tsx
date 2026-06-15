@@ -27,12 +27,16 @@ export function PaymentStatusCategorySection({
 	const pendingLabel = income ? "a receber" : "a pagar";
 	const percentageLabel = income ? "recebido" : "pago";
 	const TitleIcon = income ? RiArrowDownLine : RiArrowUpLine;
+	const accentColor = income ? "text-success" : "text-destructive";
+	const dotConfirmed = income ? "bg-success" : "bg-destructive";
+	const dotPending = income ? "bg-success/30" : "bg-destructive/30";
+	const progressIndicator = income ? "bg-success" : "bg-destructive";
 
 	return (
 		<div className="space-y-3">
 			<div className="flex items-center justify-between">
 				<span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-					<TitleIcon className="size-4 text-primary" aria-hidden />
+					<TitleIcon className={`size-4 ${accentColor}`} aria-hidden />
 					{title}
 				</span>
 				<span className="flex items-center gap-2">
@@ -50,12 +54,12 @@ export function PaymentStatusCategorySection({
 			<Progress
 				value={confirmedPercentage}
 				className="h-2"
-				indicatorClassName="bg-primary"
+				indicatorClassName={progressIndicator}
 			/>
 
 			<div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
 				<div className="flex items-center gap-1.5">
-					<StatusDot color="bg-primary" />
+					<StatusDot color={dotConfirmed} />
 					<MoneyValues amount={confirmed} className="font-medium" />
 					<span className="text-xs text-muted-foreground">
 						{confirmedLabel}
@@ -63,7 +67,7 @@ export function PaymentStatusCategorySection({
 				</div>
 
 				<div className="flex items-center gap-1.5">
-					<StatusDot color="bg-warning/40" />
+					<StatusDot color={dotPending} />
 					<MoneyValues amount={pending} className="font-medium" />
 					<span className="text-xs text-muted-foreground">{pendingLabel}</span>
 				</div>

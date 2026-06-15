@@ -41,6 +41,7 @@ interface CardItemProps {
 	limitInUse?: number;
 	limitAvailable?: number;
 	currentInvoiceAmount: number;
+	futureInvoiceAmount: number;
 	currentInvoiceLabel: string;
 	currentInvoiceStatus: InvoicePaymentStatus | null;
 	accountName: string;
@@ -63,6 +64,7 @@ export function CardItem({
 	limitInUse,
 	limitAvailable,
 	currentInvoiceAmount,
+	futureInvoiceAmount,
 	currentInvoiceLabel,
 	currentInvoiceStatus,
 	accountName: _accountName,
@@ -184,11 +186,21 @@ export function CardItem({
 					<span className="text-xs text-muted-foreground">
 						{currentInvoiceLabel}
 					</span>
-					<div className="flex flex-wrap items-center gap-2">
+					<div className="flex flex-wrap items-baseline gap-2">
 						<MoneyValues
 							amount={currentInvoiceAmount}
 							className="text-xl font-semibold text-info"
 						/>
+						{futureInvoiceAmount > 0 && !isCurrentInvoicePaid ? (
+							<span className="flex items-baseline gap-1 text-xs text-destructive">
+								+
+								<MoneyValues
+									amount={futureInvoiceAmount}
+									className="font-medium"
+								/>
+								<span className="text-muted-foreground">a vencer</span>
+							</span>
+						) : null}
 						{isCurrentInvoicePaid ? (
 							<Badge variant="success" className="text-xs">
 								Paga
